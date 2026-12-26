@@ -1,0 +1,31 @@
+name: Offline tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        python: ["3.9", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -v
+      - name: Verify packaged CLI and matched seat control
+        run: |
+          python pack.py
+          python dist/turnwise.pyz replay examples/relay.json --json > "$RUNNER_TEMP/verified.json"
+          diff -u examples/relay.json "$RUNNER_TEMP/verified.json"
+          python dist/turnwise.pyz batch relay --players listen,listen,listen --rounds 30 --seeds 10 > "$RUNNER_TEMP/control.txt"
+          diff -u examples/seat-control.txt "$RUNNER_TEMP/control.txt"
