@@ -3,3 +3,5 @@ include PROTOCOL.md
 include pack.py
 recursive-include tests *.py
 include examples/relay.json examples/seat-control.txt
+include turnwise_arena/*.css turnwise_arena/*.js
+include examples/split-vote.json tests/webkit.swift

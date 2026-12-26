@@ -34,6 +34,30 @@ python3 -m turnwise_arena play lattice --rounds 4
 
 `run` 和 `replay` 默认显示裁判视角。**完整文件包含所有人的私有信息**。即使指定 `--seat`，它也只限制终端显示。让参与者使用 `play` 或单席视图，实验结束前不要分享种子或裁判文件。`--save` 拒绝覆盖已有文件。回放时先重新计算并验证整份记录，输入有误时以状态码 2 退出。
 
+## 离线交互回放与评测
+
+`report` 先校验记录，再生成一个独立的 HTML 文件。用启用了 JavaScript 的浏览器在本地打开即可，无需服务器、外部脚本或模型接口。导出时须明确选择一种范围。
+
+```sh
+# 用座位 2 的视角试玩六轮合成样例
+python3 -m turnwise_arena report examples/split-vote.json --seat 2 -o seat.html
+
+# 全知视角包含全部私有信息、策略和种子，限裁判查看
+python3 -m turnwise_arena report examples/split-vote.json --omniscient -o referee.html
+
+# 比较同一种子下的六种座次
+python3 -m turnwise_arena batch relay --players listen,listen,listen --rounds 30 --seeds 10 --json > control.json
+python3 -m turnwise_arena report control.json --comparison -o comparison.html
+```
+
+打开 `seat.html`，第一轮试投 **1**。其他两票固定时，你会得到 5 分，原记录为 0 分。每次揭晓结果之前都可以试投。页面只累计你试过的轮次，原回放保持不变。用 `python3 -m turnwise_arena run relay --players listen,listen,random --order BAC --rounds 6 --seed 297 --json` 可重新生成样例。
+
+左右方向键依次切换观察、公开动作和结算，滑块选择轮次，Home 和 End 跳到开头和末尾。用 Tab 聚焦按钮后按回车即可操作。得分图下方有逐轮数据表。对照页可选择跟踪 A、B、C 中的一个身份，切换种子组，查看同一组随机事件下六种座次的差异。
+
+**分享边界**　单席 HTML 仅嵌入该席经过验证的观察和结果，包含全局结束后可见的各轮公开动作与结果，后续轮次也在文件中。适合赛后复盘，实时盲测请使用 `play`。对照页包含各身份分数和分组统计，省略原始种子与私有抽取结果。导出时会重跑内置策略批次。外部策略批量摘要缺少原始决策，无法独立复验，因此拒绝导出。校验只证明导出时记录一致，无法鉴别之后被修改的 HTML。
+
+在装有 Swift 和 WebKit 的 macOS 上可运行 `python3 tests/check_webkit.py`，检查 320、390、1024 三种页面宽度下的阶段导航、试投得分与座位选择。
+
 ## 实验规则
 
 A、B、C 按 `--players` 中的顺序标识策略身份。`--order CAB` 表示座位 0、1、2 分别由 C、A、B 占据。单局记录中的数组都按物理座位排列。每轮同时决策，所有人选完才公开动作。字符串 `"0"`、`"1"`、`"2"` 是全部合法动作。

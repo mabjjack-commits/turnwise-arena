@@ -34,6 +34,30 @@ python3 -m turnwise_arena play lattice --rounds 4
 
 `run` and `replay` print referee information by default. **Full logs contain every private draw**, even when `--seat` restricts the terminal output. Use `play` or a projected view for a participant. `--save` creates a new file exclusively. Replays validate the entire record before display and exit with status 2 on invalid input. A seed makes the world reproducible, so keep the seed and referee files away from participants during an experiment.
 
+## Offline HTML reports
+
+`report` checks the input before creating a new standalone HTML file. Open it locally with JavaScript enabled. No server, cookies, external assets or model calls are needed. Choose one scope explicitly.
+
+```sh
+# Play six synthetic rounds from seat 2.
+python3 -m turnwise_arena report examples/split-vote.json --seat 2 -o seat.html
+
+# Referee only. This includes every private draw, policy and the seed.
+python3 -m turnwise_arena report examples/split-vote.json --omniscient -o referee.html
+
+# Compare seat rotations for the same draws.
+python3 -m turnwise_arena batch relay --players listen,listen,listen --rounds 30 --seeds 10 --json > control.json
+python3 -m turnwise_arena report control.json --comparison -o comparison.html
+```
+
+In `seat.html` try voting **1** on the first round. With the other two votes held fixed, you would earn 5 points instead of the recorded 0. Try a vote before revealing each outcome. The exercise scores only rounds you tried and leaves the recorded timeline intact. Regenerate the fixture with `python3 -m turnwise_arena run relay --players listen,listen,random --order BAC --rounds 6 --seed 297 --json`.
+
+Use Left/Right to step through observations, public actions and outcomes, or move the round slider. Home/End jump to either end. Tab and Enter activate buttons. The chart has a score table. In the comparison, track an identity and move the slider to compare six orders for one group of matched draws.
+
+**Privacy boundary.** A single-seat document embeds only the verified observation/result pairs for that seat. Publicly revealed actions and outcomes for the entire match are included, even for later rounds. Use it for post-match review. For live blind decisions use `play`. A comparison contains identity scores and group statistics without raw seeds or private draws. It re-runs built-in batches and rejects external-policy summaries because those lack the decisions needed for verification. Verification establishes consistency at export time and cannot authenticate a modified HTML file.
+
+Optional macOS smoke test with Swift and WebKit: `python3 tests/check_webkit.py`. This checks the packaged views at 320, 390 and 1024 CSS pixels, including phase navigation, scoring and seat selection.
+
 ## Rules
 
 All three seats act simultaneously. A, B and C identify the policies in `--players` order. `--order CAB` puts C in seat 0, A in 1 and B in 2. Vectors in match logs follow physical seats. Each round starts with public state, one private draw per seat, the player's score and the previous public actions and outcome plus their own feedback. The actions are the strings `"0"`, `"1"` and `"2"`. They are revealed together after all decisions. The first seat for round *t* is *(t − 1) mod 3*, starting at 0.
