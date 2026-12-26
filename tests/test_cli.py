@@ -116,6 +116,14 @@ class CLITests(unittest.TestCase):
                 self.assertLess(path.stat().st_size, MAX_BYTES)
                 self.assertEqual(load(path), rec)
 
+    def test_documented_version(self):
+        version = self.invoke("--version").strip()
+        for name in ("README.md", "README.zh-CN.md"):
+            self.assertIn(f"`{version}`", (ROOT / name).read_text(encoding="utf-8"))
+        changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+        latest = next(line[3:] for line in changes if line.startswith("## "))
+        self.assertEqual(version, f"turnwise {latest}")
+
     def test_published_fixture(self):
         example = ROOT / "examples" / "relay.json"
         self.assertEqual(self.invoke("run", "relay", "--rounds", 4, "--json"),
