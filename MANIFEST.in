@@ -1,0 +1,5 @@
+include README.zh-CN.md
+include PROTOCOL.md
+include pack.py
+recursive-include tests *.py
+include examples/relay.json examples/seat-control.txt
