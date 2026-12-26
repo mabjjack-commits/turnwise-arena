@@ -1,6 +1,6 @@
 # Turnwise Arena
 
-[English](README.md) · [适配器与回放格式](PROTOCOL.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [适配器与回放格式](PROTOCOL.md) · [变更记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
 
 一个离线运行的三席决策实验工具。传感器更准，是否会让同一套策略显得更强？如果有人总想多拿，公共储备还能撑多久？你可以让不同策略面对相同的随机事件，轮换座次，再逐轮核对每个人当时看见了什么、做了什么、得了多少分。
 
@@ -34,9 +34,9 @@ python3 -m turnwise_arena play lattice --rounds 4
 
 `run` 和 `replay` 默认显示裁判视角。**完整文件包含所有人的私有信息**。即使指定 `--seat`，它也只限制终端显示。让参与者使用 `play` 或单席视图，实验结束前不要分享种子或裁判文件。`--save` 拒绝覆盖已有文件。回放时先重新计算并验证整份记录，输入有误时以状态码 2 退出。
 
-**每个子命令选项只能指定一次。** 同一个开关不能重复使用，`-o` 和 `--output` 也算同一项。无论顺序如何，重复传入 `--seat 2 --seat=0`、两次指定同一座位，或混用不同报告视角，都会在读取记录、输出结果或创建文件前以状态码 2 退出。需要两个视角时，请分两次导出到不同路径。合法的 `run --seat 2 --save referee.json` 仍会保存全部私有信息，分享时请只发送单席输出。
+**每个子命令选项只能指定一次。** 同一个开关不能重复使用，`-o` 和 `--output` 也算同一项。无论顺序如何，重复传入 `--seat 2 --seat=0`、两次指定同一座位，或混用不同报告视角，都会在读取记录、输出结果或创建文件前以状态码 2 退出。需要两个视角时，请分两次导出到不同路径。运行 `python3 -m turnwise_arena run relay --seat 2 --save referee.json` 时，文件仍会保存全部私有信息，分享时请只发送单席输出。
 
-用 `python3 -m turnwise_arena --version` 或 `turnwise --version` 查看包版本。
+在源码目录运行 `python3 -m turnwise_arena --version`，或在安装后运行 `turnwise --version`，均应显示 `turnwise 0.2.0`。
 
 ## 离线交互回放与评测
 
