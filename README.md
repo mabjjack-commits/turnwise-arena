@@ -34,6 +34,10 @@ python3 -m turnwise_arena play lattice --rounds 4
 
 `run` and `replay` print referee information by default. **Full logs contain every private draw**, even when `--seat` restricts the terminal output. Use `play` or a projected view for a participant. `--save` creates a new file exclusively. Replays validate the entire record before display and exit with status 2 on invalid input. A seed makes the world reproducible, so keep the seed and referee files away from participants during an experiment.
 
+**One option, one value.** Use each subcommand option only once. This includes switches and aliases such as `-o` and `--output`. Repeating `--seat 2 --seat=0` in either order, repeating the same seat, or combining report scopes exits with status 2 before the CLI reads a log, prints results or creates a file. To share two views, run two separate exports with distinct destinations. A valid `run --seat 2 --save referee.json` still saves all private draws. Share only the projected output.
+
+Check the package version with `python3 -m turnwise_arena --version` or `turnwise --version`.
+
 ## Offline HTML reports
 
 `report` checks the input before creating a new standalone HTML file. Open it locally with JavaScript enabled. No server, cookies, external assets or model calls are needed. Choose one scope explicitly.
