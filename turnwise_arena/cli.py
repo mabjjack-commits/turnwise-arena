@@ -3,6 +3,7 @@
 import argparse
 import sys
 
+from . import __version__
 from .batch import batch, summary
 from .engine import ArenaError, Config, project, run
 from .games import GAMES
@@ -15,11 +16,31 @@ def _integer(token):
     return int(token)
 
 
+class _Once(argparse.Action):
+    """Reject repeated destinations after argparse resolves option spelling."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        # A per-parse set distinguishes an explicit default (including seat 0)
+        # from an omitted argument. Aliases such as -o and --output share a key.
+        supplied = vars(namespace).setdefault("_supplied", set())
+        if self.dest in supplied:
+            raise argparse.ArgumentError(self, "may only be specified once")
+        supplied.add(self.dest)
+        setattr(namespace, self.dest, self.const if self.nargs == 0 else values)
+
+
+def _option(group, *names, flag=False, **options):
+    if flag:
+        options.update(nargs=0, const=True, default=False)
+    group.add_argument(*names, action=_Once, **options)
+
+
 def _parser():
     parser = argparse.ArgumentParser(
         prog="turnwise", description="Offline, three-seat decision experiments.",
         allow_abbrev=False,
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     help_text = {
         "run": "run built-in policies and inspect the referee log",
@@ -30,38 +51,41 @@ def _parser():
     }
     choices = " | ".join(f"{g}: {','.join(v.policies)}" for g, v in GAMES.items())
     for name, description in help_text.items():
-        p = sub.add_parser(name, help=description, allow_abbrev=False)
+        p = sub.add_parser(name, help=description, allow_abbrev=False,
+                           epilog="Specify each option at most once, even when values match.")
         if name == "report":
             p.add_argument("path", help="referee log or batch JSON")
-            p.add_argument("-o", "--output", required=True, help="new HTML file")
+            _option(p, "-o", "--output", required=True, help="new HTML file")
             mode = p.add_mutually_exclusive_group(required=True)
-            mode.add_argument("--seat", type=_integer, choices=(0, 1, 2),
-                              help="one seat's permitted observations and results")
-            mode.add_argument("--omniscient", action="store_true",
-                              help="include ALL private draws, lineup and seed")
-            mode.add_argument("--comparison", action="store_true",
-                              help="matched rotations from a built-in batch")
+            _option(mode, "--seat", type=_integer, choices=(0, 1, 2),
+                    help="one seat's permitted observations and results")
+            _option(mode, "--omniscient", flag=True,
+                    help="include ALL private draws, lineup and seed")
+            _option(mode, "--comparison", flag=True,
+                    help="matched rotations from a built-in batch")
             continue
         if name == "replay":
             p.add_argument("path")
         else:
             p.add_argument("game", choices=GAMES)
-            p.add_argument("--players", help="A,B,C defaults: " + choices
-                           + ". Also random. In play, use input once (default replaces A).")
-            p.add_argument("--seed", type=_integer, default=7, help="first seed, default 7")
-            p.add_argument("--rounds", type=_integer, default=12, help="1..500, default 12")
+            _option(p, "--players", help="A,B,C defaults: " + choices
+                    + ". Also random. In play, use input once (default replaces A).")
+            _option(p, "--seed", type=_integer, default=7, help="first seed, default 7")
+            _option(p, "--rounds", type=_integer, default=12, help="1..500, default 12")
             if name == "batch":
-                p.add_argument("--seeds", type=_integer, default=10, help="seed count, default 10")
+                _option(p, "--seeds", type=_integer, default=10, help="seed count, default 10")
             else:
-                p.add_argument("--order", default="ABC", help="player IDs in physical seat order")
-                p.add_argument("--save", metavar="NEW_PATH", help="write a private referee record")
+                _option(p, "--order", default="ABC", help="player IDs in physical seat order")
+                _option(p, "--save", metavar="NEW_PATH",
+                        help="save a full private referee record including all seats")
         if name in ("run", "replay"):
-            p.add_argument("--seat", type=_integer, choices=(0, 1, 2), help="restrict output to one seat (0..2)")
+            _option(p, "--seat", type=_integer, choices=(0, 1, 2),
+                    help="restrict terminal output to one seat (0..2)")
         if name == "play":
-            p.add_argument("--failure", choices=("abort", "fallback"), default="abort")
-            p.add_argument("--stdio", action="store_true", help="JSON-lines protocol")
+            _option(p, "--failure", choices=("abort", "fallback"), default="abort")
+            _option(p, "--stdio", flag=True, help="JSON-lines protocol")
         else:
-            p.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+            _option(p, "--json", flag=True, help="emit machine-readable JSON")
     return parser
 
 
