@@ -1,0 +1,8 @@
+relay | 10 seeds from 7 x 6 orders x 30 rounds
+Match points averaged over orders per seed. SD is across seed means.
+ID  policy       mean       SD      min      max    means at seats 0 / 1 / 2
+A   listen      117.90     8.19   108.33   138.67    122.10 / 117.70 / 113.90
+B   listen      117.90     8.19   108.33   138.67    122.10 / 117.70 / 113.90
+C   listen      117.90     8.19   108.33   138.67    122.10 / 117.70 / 113.90
+Paired gaps (mean, SD): A-B (0.00, 0.00)   A-C (0.00, 0.00)   B-C (0.00, 0.00)
+Round event hit: 81.33%
