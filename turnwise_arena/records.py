@@ -1,6 +1,7 @@
 """Bounded record files and a one-seat JSON-lines transport."""
 
 import json
+import math
 import os
 import stat
 
@@ -33,10 +34,17 @@ def _reject(token):
     raise ValueError("expected integers")
 
 
-def _decode(raw):
+def _decimal(token):
+    if len(token) > 24 or not math.isfinite(float(token)):
+        raise ValueError("invalid decimal")
+    return float(token)
+
+
+def _decode(raw, *, decimals=False):
     try:
         return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique,
-                          parse_int=_integer, parse_float=_reject, parse_constant=_reject)
+                          parse_int=_integer, parse_float=_decimal if decimals else _reject,
+                          parse_constant=_reject)
     except (ValueError, RecursionError) as exc:
         raise ArenaError("invalid JSON") from exc
 
@@ -51,7 +59,7 @@ def save(record, path):
         stream.write(data)
 
 
-def load(path):
+def read_json(path, *, decimals=False):
     fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
     with os.fdopen(fd, "rb") as stream:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
@@ -59,7 +67,11 @@ def load(path):
         data = stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ArenaError("record too large")
-    return verify(_decode(data))
+    return _decode(data, decimals=decimals)
+
+
+def load(path):
+    return verify(read_json(path))
 
 
 class Console:

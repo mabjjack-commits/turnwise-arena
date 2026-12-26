@@ -26,10 +26,22 @@ def _parser():
         "batch": "balance all six seat orders for each seed",
         "play": "control one player manually or via JSON lines",
         "replay": "verify and inspect a saved log",
+        "report": "verify a match or batch and write an offline HTML file",
     }
     choices = " | ".join(f"{g}: {','.join(v.policies)}" for g, v in GAMES.items())
     for name, description in help_text.items():
         p = sub.add_parser(name, help=description, allow_abbrev=False)
+        if name == "report":
+            p.add_argument("path", help="referee log or batch JSON")
+            p.add_argument("-o", "--output", required=True, help="new HTML file")
+            mode = p.add_mutually_exclusive_group(required=True)
+            mode.add_argument("--seat", type=_integer, choices=(0, 1, 2),
+                              help="one seat's permitted observations and results")
+            mode.add_argument("--omniscient", action="store_true",
+                              help="include ALL private draws, lineup and seed")
+            mode.add_argument("--comparison", action="store_true",
+                              help="matched rotations from a built-in batch")
+            continue
         if name == "replay":
             p.add_argument("path")
         else:
@@ -82,6 +94,12 @@ def _display(record, seat, as_json):
 
 
 def _execute(args):
+    if args.command == "report":
+        from .report import export_html
+        export_html(args.path, args.output, seat=args.seat,
+                    omniscient=args.omniscient, comparison=args.comparison)
+        print(f"Verified and exported {args.output}")
+        return
     if args.command == "replay":
         record = load(args.path)
         _display(record, args.seat, args.json)

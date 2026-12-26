@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light;
+  --ink: #132f37;
+  --quiet: #52666c;
+  --paper: #f3f6f4;
+  --rule: #cfdbd9;
+  --teal: #006c63;
+  --lime: #d5f394;
+  font: 16px/1.5 system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body, h1, h2, h3, p {margin: 0}
+.wrap {width: min(100% - 40px, 1000px); margin-inline: auto}
+header {background: var(--ink); color: white}
+.brand, .row, .intro, .continue, .lesson, .legend, .choices {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.brand {min-height: 64px; padding-block: 10px}
+.brand b {font-size: 1.16rem; letter-spacing: -.04em}
+.brand b::before {content: "≋"; font-size: 1.45rem; margin-right: 10px; color: var(--lime)}
+.brand span {font-weight: 400}
+.brand strong {color: var(--lime); text-align: right; font-size: .88rem}
+.intro {margin-block: 28px 18px}
+.eyebrow {font-size: .76rem; font-weight: 740; text-transform: uppercase; letter-spacing: .12em; color: var(--teal)}
+h1 {font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.1; letter-spacing: -.055em}
+h2 {font-size: 1.18rem; letter-spacing: -.025em; line-height: 1.3}
+h3 {font-size: 1.02rem}
+.rules, .muted, small, footer {color: var(--quiet)}
+.rules {max-width: 52ch; font-size: .93rem}
+button, input, summary {font: inherit; color: inherit; cursor: pointer; min-height: 44px}
+button, summary {font-weight: 650}
+button {
+  border: 1px solid var(--rule); border-radius: 9px; padding: 8px 14px;
+  min-width: 44px; background: white; color: var(--ink); line-height: 1.3;
+}
+button:disabled {cursor: default; opacity: .45}
+button:hover:enabled, summary:hover {border-color: var(--teal); text-decoration: underline}
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid #b74300; outline-offset: 3px;
+}
+button[aria-pressed="true"], .primary {color: white; background: var(--teal); border-color: var(--teal)}
+.sr {position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.nav {display:grid; grid-template-columns: auto auto 1fr auto; align-items:center; gap: 14px; margin-bottom: 14px}
+.nav b {min-width: 15ch; font-size: .96rem}
+.nav input {min-width: 0; width: 100%; margin: 0; accent-color: var(--teal)}
+.nav button {font-size: 1.25rem; line-height: 1}
+.stages, .seats, .metrics, .lower {display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px}
+.panel, .seat {border:1px solid var(--rule); background: white; padding: 20px; border-radius: 14px}
+.event {margin-block: 14px; background: var(--ink); color: white; border: 0; padding: 20px 24px}
+.event h2 {font-size: clamp(1.3rem,3vw,1.8rem); margin-block: 4px}
+.event p:last-child {color: #dce9e8; font-size: .92rem}
+.event .eyebrow {color: var(--lime)}
+.s0 {color: #006b65}
+.s1 {color: #7745a9}
+.s2 {color: #ae470b}
+.seat {border-top: 4px solid currentColor; padding: 15px 18px}
+.seat button {width: 100%; border-color: currentColor; color: inherit}
+.seat button[aria-pressed=true] {background: var(--ink); color: white}
+.seat button[aria-pressed=true]::before {content: "✓ "}
+.identity {font-size: .94rem; margin-top: 3px}
+.role {font-weight: 650}
+.metrics {gap: 8px; margin-top: 12px; color: var(--ink)}
+.metrics > small {grid-column: span 2; align-self: center; text-align: right}
+.metric {display:flex; flex-direction:column; min-width:0}
+.metric span {text-transform: capitalize; font-size:.83rem}
+.metric strong {font-size: 1.28rem; overflow-wrap:anywhere}
+.seat:has(button) .metrics {grid-template-columns: 1fr 1fr}
+.seat:has(button) .metric:last-child {grid-column:span 2; flex-direction:row; align-items:center; gap: 10px}
+.seat:has(button) .metric:last-child strong {font-size:.9rem}
+.error {color:#a32d09; font-weight: 650}
+.lesson {margin-top: 14px; background: #e5f2dd; border-color:#bad3b7}
+.lesson p, .help, .notes, .summary p, footer {font-size:.88rem}
+.lesson p {margin-top:4px}
+.choices {gap:8px}
+.choices button {min-width:54px; min-height:48px; font-size:1.15rem}
+.continue {margin-block: 16px}
+.primary {min-width: 165px}
+.lower {grid-template-columns: minmax(0,1.2fr) minmax(0,1fr)}
+.plot svg {display:block; width:100%; margin-top:10px}
+.legend {flex-wrap:wrap; justify-content:flex-start; font-size:.9rem; margin-block:10px}
+.log {margin-top: 12px}
+.log .row {border-top: 1px solid var(--rule); padding: 8px 0; font-size:.94rem}
+summary {margin-top:8px; display:list-item; padding-block:10px; color:var(--teal)}
+table {width:100%; margin-top:12px; border-collapse:collapse; font-size:.94rem}
+th, td {text-align:right; padding:10px 5px; border-bottom:1px solid var(--rule)}
+th:first-child, td:first-child {text-align:left}
+thead th {color:var(--quiet); font-size:.84rem; text-transform:capitalize}
+tbody th span {display:inline-block; padding-inline:4px}
+.tracked {background:#e5f2dd; color:#13503e; font-weight:780; text-decoration:underline}
+.help, .notes {margin-block:12px}
+footer {padding-block:24px 38px}
+@media(max-width:840px) {
+  .seat {padding:12px}
+  .metrics {gap:4px}
+  .metric span {font-size:.8rem}
+  .metric strong {font-size:1.08rem}
+  .seats {gap:8px}
+}
+@media(max-width:740px) {
+  .wrap {width:calc(100% - 28px)}
+  .intro, .summary, .lesson {flex-direction:column; align-items:flex-start; gap:10px}
+  .intro {margin-block:20px 14px}
+  .rules {max-width:none}
+  .seats, .lower {grid-template-columns:minmax(0,1fr)}
+  .seat {display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.75fr); gap:5px; align-items:center}
+  .seat .row {flex-direction:column; align-items:flex-start; gap:0}
+  .identity, .error {grid-column:span 2; grid-row:2; font-size:.84rem}
+  .error {grid-row:3}
+  .seat .metrics {margin-top:0; grid-column:2; grid-row:1}
+  .metric span {font-size:.76rem}
+  .metric small {font-size:.76rem}
+  .seat:has(button) {grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap:12px}
+  .seat button {font-size:.9rem; padding-inline:5px}
+  .seat:has(button) .metric:last-child {display:block}
+  .seat:has(button) .metric:last-child strong {margin-left:5px}
+  .nav {gap:8px; grid-template-columns:auto minmax(0,1fr) auto}
+  .nav b {grid-column:span 3}
+  .stages {gap:6px}
+  .stages button {font-size:.88rem; padding-inline:4px}
+  .panel {padding:15px}
+  .continue {flex-direction:column-reverse; gap:4px}
+  .primary {width:100%}
+  .help {font-size:.8rem}
+  .brand {min-height:52px}
+  .brand strong {max-width:45%; font-size:.81rem}
+  table {font-size:.87rem}
+  td, th {padding:10px 3px}
+  tbody th span {padding-inline:2px}
+}
+@media(max-width:380px) {
+  .brand b {font-size:1rem}
+  .brand b::before {margin-right:4px}
+  .seat {padding:10px 8px}
+  .seat .metrics {grid-template-columns:1.1fr 1fr 1fr}
+  .seat:has(button) .metrics {grid-template-columns:1fr 1fr}
+  h3 {font-size:.9rem}
+  .metric span {font-size:.7rem}
+  .stages button {font-size:.81rem}
+  table {font-size:.8rem}
+  thead th {font-size:.76rem}
+}
