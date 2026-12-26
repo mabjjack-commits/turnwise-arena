@@ -30,3 +30,6 @@ jobs:
           diff -u examples/relay.json "$RUNNER_TEMP/verified.json"
           python dist/turnwise.pyz batch relay --players listen,listen,listen --rounds 30 --seeds 10 > "$RUNNER_TEMP/control.txt"
           diff -u examples/seat-control.txt "$RUNNER_TEMP/control.txt"
+          python dist/turnwise.pyz report examples/split-vote.json --seat 2 -o "$RUNNER_TEMP/seat.html"
+          python -m turnwise_arena report examples/split-vote.json --seat 2 -o "$RUNNER_TEMP/reference.html"
+          cmp "$RUNNER_TEMP/seat.html" "$RUNNER_TEMP/reference.html"
