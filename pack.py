@@ -16,7 +16,10 @@ def pack():
             name = path.relative_to(ROOT).as_posix()
             archive.writestr(ZipInfo(name), path.read_bytes())
         archive.writestr(ZipInfo("__main__.py"), (ROOT / "turnwise_arena/__main__.py").read_bytes())
-    print(destination)
+    try:
+        print(destination)
+    except UnicodeEncodeError:
+        print(ascii(str(destination)))
 
 
 if __name__ == "__main__":
