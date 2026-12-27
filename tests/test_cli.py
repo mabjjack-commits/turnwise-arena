@@ -22,7 +22,8 @@ class CLITests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0 if ok else 2, proc.stderr)
         self.assertNotIn(b"Traceback", proc.stderr)
-        return proc.stdout.decode()
+        # Match the universal newlines used by read_text() for the fixtures.
+        return proc.stdout.decode().replace("\r\n", "\n")
 
     def test_run_save_replay_and_exclusive_write(self):
         with tempfile.TemporaryDirectory() as work:
