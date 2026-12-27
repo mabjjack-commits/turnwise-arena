@@ -122,7 +122,11 @@ def _execute(args):
         from .report import export_html
         export_html(args.path, args.output, seat=args.seat,
                     omniscient=args.omniscient, comparison=args.comparison)
-        print(f"Verified and exported {args.output}")
+        # The export is complete even if the output stream cannot encode the path.
+        try:
+            print(f"Verified and exported {args.output}")
+        except UnicodeEncodeError:
+            print(f"Verified and exported {ascii(args.output)}")
         return
     if args.command == "replay":
         record = load(args.path)

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -176,6 +177,52 @@ class ExportTests(unittest.TestCase):
                         export_html(path, out, **mode)
                 self.assertFalse(out.exists())
 
+    def test_redirected_export_with_unicode_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            expected = {"views": [project(json.loads(FIXTURE.read_bytes()), 2)]}
+            for encoding in ("cp1252", "ascii"):
+                with self.subTest(encoding=encoding):
+                    out = Path(folder) / f"比赛 {encoding}.html"
+                    cmd = [sys.executable, "-m", "turnwise_arena", "report",
+                           FIXTURE, "--seat", "2", "-o", out]
+                    env = dict(os.environ, PYTHONIOENCODING=encoding + ":strict")
+                    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, timeout=15, env=env)
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertEqual(proc.stdout.decode("ascii").splitlines(),
+                                     [f"Verified and exported {ascii(str(out))}"])
+                    html = out.read_bytes()
+                    self.assertEqual(payload(html.decode("utf-8")), expected)
+                    retry = subprocess.run(cmd, cwd=ROOT, capture_output=True, timeout=15, env=env)
+                    self.assertEqual((retry.returncode, retry.stdout), (2, b""))
+                    self.assertEqual(out.read_bytes(), html)
+
+    def test_redirected_pack_and_zipapp_with_unicode_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve() / "实验"
+            root.mkdir()
+            for name in ("pack.py", "LICENSE"):
+                shutil.copyfile(ROOT / name, root / name)
+            shutil.copytree(ROOT / "turnwise_arena", root / "turnwise_arena",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            app = root / "dist" / "turnwise.pyz"
+            reference = render_html(json.loads(FIXTURE.read_bytes()), seat=2).encode("utf-8")
+            for encoding in ("ascii", "cp1252", "utf-8"):
+                with self.subTest(encoding=encoding):
+                    env = dict(os.environ, PYTHONIOENCODING=encoding + ":strict")
+                    packed = subprocess.run([sys.executable, "pack.py"], cwd=root, env=env,
+                                            capture_output=True, timeout=15)
+                    self.assertEqual(packed.returncode, 0, packed.stderr)
+                    expected = str(app) if encoding == "utf-8" else ascii(str(app))
+                    self.assertEqual(packed.stdout.decode(encoding).splitlines(), [expected])
+                    out = root / f"{encoding}.html"
+                    cmd = [sys.executable, app, "report", FIXTURE, "--seat", "2", "-o", out]
+                    report = subprocess.run(cmd, cwd=root, env=env, capture_output=True, timeout=15)
+                    self.assertEqual(report.returncode, 0, report.stderr)
+                    name = str(out) if encoding == "utf-8" else ascii(str(out))
+                    self.assertEqual(report.stdout.decode(encoding).splitlines(),
+                                     [f"Verified and exported {name}"])
+                    self.assertEqual(out.read_bytes(), reference)
+
     def test_cli_end_to_end_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "control.json"
@@ -192,14 +239,15 @@ class ExportTests(unittest.TestCase):
             invoke("report", FIXTURE, "--seat", 2, "--omniscient", "-o", out, expected=2)
             self.assertFalse(out.exists())
             invoke("report", FIXTURE, "--seat", 2, "-o", out)
-            raw = out.read_text()
+            raw = out.read_text(encoding="utf-8")
             self.assertEqual(payload(raw)["views"][0],
                              json.loads(invoke("replay", FIXTURE, "--seat", 2, "--json")))
             if os.name == "posix":
                 self.assertEqual(out.stat().st_mode & 0o077, 0)
             invoke("report", FIXTURE, "--omniscient", "-o", out, expected=2)
-            self.assertEqual(out.read_text(), raw)
+            self.assertEqual(out.read_text(encoding="utf-8"), raw)
             path.write_bytes(invoke("batch", "relay", "--seeds", 3, "--json"))
             comparison = Path(work) / "grid.html"
             invoke("report", path, "--comparison", "--output", comparison)
-            self.assertEqual(len(payload(comparison.read_text())["groups"]), 3)
+            data = payload(comparison.read_text(encoding="utf-8"))
+            self.assertEqual(len(data["groups"]), 3)

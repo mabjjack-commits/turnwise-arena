@@ -33,3 +33,21 @@ jobs:
           python dist/turnwise.pyz report examples/split-vote.json --seat 2 -o "$RUNNER_TEMP/seat.html"
           python -m turnwise_arena report examples/split-vote.json --seat 2 -o "$RUNNER_TEMP/reference.html"
           cmp "$RUNNER_TEMP/seat.html" "$RUNNER_TEMP/reference.html"
+
+  # Linux already runs these subprocess tests in the full suite above.
+  redirected-paths:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Unicode filenames, redirected output and exclusive writes
+        run: python -m unittest -v tests.test_report.ExportTests tests.test_cli.CLITests
